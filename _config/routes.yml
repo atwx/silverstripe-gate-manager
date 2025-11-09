@@ -1,0 +1,6 @@
+---
+name: silvergatemanagerroutes
+---
+SilverStripe\Control\Director:
+  rules:
+    '_silvergatemanager': 'Atwx\SilverGateManager\Controllers\LoginController'
