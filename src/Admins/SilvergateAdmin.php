@@ -15,7 +15,10 @@ class SilvergateAdmin extends ModelAdmin
     private static string $url_segment = 'silvergatemanager';
 
     private static array $managed_models = [
-        ManagedSite::class,
+        'managedsites' => [
+            'dataClass' => ManagedSite::class,
+            'title' => 'Managed Sites',
+        ]
     ];
 
     private static ?string $menu_icon_class = 'font-icon-user-lock';
@@ -30,18 +33,17 @@ class SilvergateAdmin extends ModelAdmin
         return Permission::check(ManagedSite::PERMISSION_VIEW) || Permission::check(ManagedSite::PERMISSION_EDIT);
     }
 
-    public function getGridFieldFrom(Form $form)
+    public function getGridFieldFromName(Form $form, string $name)
     {
-        return $form->Fields()->dataFieldByName($this->sanitiseClassName($this->modelClass));
+        return $form->Fields()->dataFieldByName($name);
     }
 
     public function getEditForm($id = null, $fields = null)
     {
         $form = parent::getEditForm($id, $fields);
 
-        $gridfield = $this->getGridFieldFrom($form);
-
         if ($this->modelClass == ManagedSite::class) {
+            $gridfield = $this->getGridFieldFromName($form, 'managedsites');
             if(Permission::check(ManagedSite::PERMISSION_LOGIN)) {
                 $loginButton = new GridFieldSilverGateLoginButton('goToLogin', 'Login');
                 $gridfield->getConfig()->addComponent($loginButton);
