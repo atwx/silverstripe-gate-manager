@@ -82,7 +82,7 @@ class ManagedSite extends DataObject implements PermissionProvider
                         'Atwx\SilverGateClient\Services\TokenService' => [
                             'public_key' => $this->PublicKey,
                         ]
-                    ], flags: Yaml::DUMP_MULTI_LINE_LITERAL_BLOCK) . '</pre>'
+                    ], flags: Yaml::DUMP_MULTI_LINE_LITERAL_BLOCK, indent: 2) . '</pre>'
                 )
             ]);
         }
