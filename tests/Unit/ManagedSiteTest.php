@@ -1,13 +1,12 @@
 <?php
-declare(strict_types=1);
+
+namespace Atwx\SilverGateManager\Tests\Unit;
 
 use SilverStripe\Dev\SapphireTest;
 use Atwx\SilverGateManager\Models\ManagedSite;
 use Atwx\SilverGateManager\Services\CryptographyService;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
-use LeKoala\CmsActions\CustomLink;
-use LeKoala\CmsActions\CustomAction;
 use SilverStripe\Security\PermissionFailureException;
 
 final class ManagedSiteTest extends SapphireTest

@@ -1,11 +1,9 @@
 <?php
-declare(strict_types=1);
+
+namespace Atwx\SilverGateManager\Tests\Unit;
 
 use SilverStripe\Dev\FunctionalTest;
-use SilverStripe\Dev\SapphireTest;
-use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Control\HTTPResponse;
-use SilverStripe\Control\HTTPResponse_Exception;
 use SilverStripe\Security\SecurityToken;
 use Atwx\SilverGateManager\Controllers\LoginController;
 use Atwx\SilverGateManager\Models\ManagedSite;

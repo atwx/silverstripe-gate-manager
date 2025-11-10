@@ -1,5 +1,6 @@
 <?php
-declare(strict_types=1);
+
+namespace Atwx\SilverGateManager\Tests\Unit;
 
 use Atwx\SilverGateManager\Services\CryptographyService;
 use Firebase\JWT\JWT;
