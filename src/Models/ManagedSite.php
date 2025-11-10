@@ -79,8 +79,8 @@ class ManagedSite extends DataObject implements PermissionProvider
                 LiteralField::create(
                     'ClientCode',
                     '<pre>' . Yaml::dump([
-                        'Atwx\SilverGateClient\SilverGateClient' => [
-                            'PublicKey' => $this->PublicKey,
+                        'Atwx\SilverGateClient\Services\TokenService' => [
+                            'public_key' => $this->PublicKey,
                         ]
                     ], flags: Yaml::DUMP_MULTI_LINE_LITERAL_BLOCK) . '</pre>'
                 )
