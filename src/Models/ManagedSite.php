@@ -83,7 +83,15 @@ class ManagedSite extends DataObject implements PermissionProvider
                             'public_key' => $this->PublicKey,
                         ]
                     ], flags: Yaml::DUMP_MULTI_LINE_LITERAL_BLOCK, indent: 2) . '</pre>'
-                )
+                ),
+                LiteralField::create(
+                    'HelpTextEnv',
+                    '<p>Alternatively, add the public key to your .env file on the managed site:</p>'
+                ),
+                LiteralField::create(
+                    'ClientCodeEnv',
+                    '<pre style="max-width: 500px;display: block;padding-bottom: 1em;">SILVERGATECLIENT_PUBLIC_KEY="' . str_replace("\n", "\\n", $this->PublicKey) . '"</pre>'
+                ),
             ]);
         }
 
