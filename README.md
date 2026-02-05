@@ -1,19 +1,19 @@
-# SilverGate Manager
+# Silverstripe Gate Manager
 
 A Silverstripe CMS module that allows you to manage and log into multiple Silverstripe sites from a central location using secure JWT-based authentication.
 
 ## Overview
 
-SilverGate Manager provides a centralized dashboard for managing multiple Silverstripe installations. It generates RSA key pairs for each managed site and creates secure JWT tokens that enable seamless, passwordless login to any of your registered sites.
+Silverstripe Gate Manager provides a centralized dashboard for managing multiple Silverstripe installations. It generates RSA key pairs for each managed site and creates secure JWT tokens that enable seamless, passwordless login to any of your registered sites.
 
-To log into another Silverstripe site, you should install and configure the [SilverGate Client](https://github.com/atwx/silvergate-client) module on it.
+To log into another Silverstripe site, you should install and configure the [Silverstripe Gate Client](https://github.com/atwx/silverstripe-gate-client) module on it.
 
 ## Installation
 
 Install via Composer:
 
 ```bash
-composer require atwx/silvergate-manager
+composer require atwx/silverstripe-gate-manager
 ```
 
 After installation, run:
@@ -47,7 +47,7 @@ Atwx\SilverGateManager\Services\CryptographyService:
 On each site you want to manage, install the SilverGate Client module:
 
 ```bash
-composer require atwx/silvergate-client
+composer require atwx/silverstripe-gate-client
 ```
 
 Then configure it with the public key from the manager:
