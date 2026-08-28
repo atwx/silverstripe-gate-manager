@@ -1,6 +1,9 @@
 ---
 name: silvergatemanagerroutes
+Before: '#rootroutes'
 ---
 SilverStripe\Control\Director:
   rules:
     '_silvergatemanager': 'Atwx\SilverGateManager\Controllers\LoginController'
+    '_silvergateoauth': 'Atwx\SilverGateManager\Controllers\OAuthController'
+    '.well-known/oauth-authorization-server': 'Atwx\SilverGateManager\Controllers\DiscoveryController'
