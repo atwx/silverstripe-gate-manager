@@ -86,4 +86,43 @@ final class LoginControllerTest extends FunctionalTest
         // should contain the controller url segment
         $this->assertStringContainsString('_silvergatemanager', $link);
     }
+
+    public function testLoginRedirectsToAcceptedSubdomain(): void
+    {
+        $site = ManagedSite::create(['Domain' => 'tenant.example']);
+        $site->write();
+        $this->logInWithPermission(ManagedSite::PERMISSION_LOGIN);
+
+        $link = LoginController::getLoginLink($site, 'ACME.tenant.example');
+        $this->assertStringContainsString('host=acme.tenant.example', $link);
+
+        $response = $this->get($link);
+        $this->assertTrue(in_array($response->getStatusCode(), [301, 302]), 'Expected redirect status');
+        $this->assertStringStartsWith(
+            'https://acme.tenant.example/_silvergateclient/token/',
+            $response->getHeader('Location')
+        );
+    }
+
+    public function testLoginRejectsForeignHost(): void
+    {
+        $site = ManagedSite::create(['Domain' => 'tenant2.example']);
+        $site->write();
+        $this->logInWithPermission(ManagedSite::PERMISSION_LOGIN);
+
+        $token = SecurityToken::inst()->getValue();
+        $url = LoginController::create()->Link('login/' . $site->ID)
+            . '?SecurityID=' . $token . '&host=evil-tenant2.example';
+        $response = $this->get($url);
+
+        $this->assertEquals(400, $response->getStatusCode());
+    }
+
+    public function testGetLoginLinkOmitsHostForOwnDomain(): void
+    {
+        $site = ManagedSite::create(['Domain' => 'own.example']);
+        $site->write();
+
+        $this->assertStringNotContainsString('host=', LoginController::getLoginLink($site, 'own.example'));
+    }
 }

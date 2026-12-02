@@ -190,17 +190,64 @@ class ManagedSite extends DataObject implements PermissionProvider
         );
     }
 
-    public function getManagerLoginUrl(): string
+    /**
+     * Manager link that logs into the site. $host may name a subdomain of the
+     * site's domain (see acceptsHost()) to log in there instead, e.g. a tenant
+     * domain of a multi-tenant installation.
+     */
+    public function getManagerLoginUrl(?string $host = null): string
     {
-        return LoginController::getLoginLink($this);
+        return LoginController::getLoginLink($this, $host);
     }
 
-    public function getClientLoginUrl(): string
+    /**
+     * Client URL carrying a fresh JWT. The token goes to $host when given,
+     * which must be accepted by acceptsHost(), else to the site's domain.
+     */
+    public function getClientLoginUrl(?string $host = null): string
     {
+        $target = $this->Domain;
+        if ($host !== null && $host !== '') {
+            if (!$this->acceptsHost($host)) {
+                throw new \InvalidArgumentException('Host is not part of this managed site: ' . $host);
+            }
+            $target = static::normaliseHost($host);
+        }
         $jwt = $this->generateJwt();
         $base64Jwt = base64_encode($jwt);
-        $url = 'https://' . $this->Domain . '/_silvergateclient/token/' . urlencode($base64Jwt);
+        $url = 'https://' . $target . '/_silvergateclient/token/' . urlencode($base64Jwt);
         return $url;
+    }
+
+    /**
+     * Whether a login token may be sent to $host: the site's own domain or any
+     * subdomain of it (ignoring a leading "www." of the domain). A token is a
+     * login, so it must never reach a host outside the site's domain.
+     */
+    public function acceptsHost(string $host): bool
+    {
+        $host = static::normaliseHost($host);
+        $domain = static::normaliseHost((string) $this->Domain);
+        if ($host === '' || $domain === '') {
+            return false;
+        }
+        $base = str_starts_with($domain, 'www.') ? substr($domain, 4) : $domain;
+        $accepted = $host === $domain || $host === $base || str_ends_with($host, '.' . $base);
+        $this->extend('updateAcceptsHost', $accepted, $host);
+        return $accepted;
+    }
+
+    /**
+     * Lower-case host name without trailing dot; empty for anything that is
+     * not a plain host name (ports, paths, user info, ...).
+     */
+    public static function normaliseHost(string $host): string
+    {
+        $host = rtrim(strtolower(trim($host)), '.');
+        if (!preg_match('/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/', $host)) {
+            return '';
+        }
+        return $host;
     }
 
     protected function generateKeyPair(): KeyPair

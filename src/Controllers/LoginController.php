@@ -39,17 +39,27 @@ class LoginController extends Controller
             return $this->httpError(403, 'You do not have permission to login to this site.');
         }
 
-        return $this->redirect($site->getClientLoginUrl());
+        // Optional subdomain of the site to log in to, e.g. a tenant domain
+        $host = (string) $request->getVar('host');
+        if($host !== '' && !$site->acceptsHost($host)) {
+            return $this->httpError(400, 'Invalid host parameter');
+        }
+
+        return $this->redirect($site->getClientLoginUrl($host ?: null));
     }
 
-    public static function getLoginLink(ManagedSite $site): string
+    public static function getLoginLink(ManagedSite $site, ?string $host = null): string
     {
         $controller = Injector::inst()->get(self::class);
         $url = $controller->Link('login/' . $site->ID);
         $token = SecurityToken::inst()->getValue();
-        $params = http_build_query([
+        $params = [
             'SecurityID' => $token
-        ]);
+        ];
+        if($host !== null && $host !== '' && ManagedSite::normaliseHost($host) !== ManagedSite::normaliseHost((string) $site->Domain)) {
+            $params['host'] = ManagedSite::normaliseHost($host);
+        }
+        $params = http_build_query($params);
         return $url . '?' . $params;
     }
 }

@@ -193,4 +193,33 @@ final class ManagedSiteTest extends SapphireTest
         $this->assertGreaterThanOrEqual(1, $customCount, 'Regenerate action should be present when edit permission granted');
         $this->logOut();
     }
+
+    public function testAcceptsHostAllowsDomainAndSubdomainsOnly(): void
+    {
+        $site = ManagedSite::create(['Domain' => 'www.tenants.example']);
+
+        $this->assertTrue($site->acceptsHost('www.tenants.example'));
+        $this->assertTrue($site->acceptsHost('tenants.example'));
+        $this->assertTrue($site->acceptsHost('ACME.tenants.example.'));
+        $this->assertTrue($site->acceptsHost('a.b.tenants.example'));
+
+        $this->assertFalse($site->acceptsHost('eviltenants.example'));
+        $this->assertFalse($site->acceptsHost('tenants.example.evil.com'));
+        $this->assertFalse($site->acceptsHost('evil.com/acme.tenants.example'));
+        $this->assertFalse($site->acceptsHost('user@acme.tenants.example'));
+        $this->assertFalse($site->acceptsHost('acme.tenants.example:8080'));
+        $this->assertFalse($site->acceptsHost(''));
+    }
+
+    public function testGetClientLoginUrlUsesAcceptedHost(): void
+    {
+        $site = ManagedSite::create(['Domain' => 'multi.example']);
+        $site->write();
+
+        $this->assertStringStartsWith('https://acme.multi.example/_silvergateclient/token/', $site->getClientLoginUrl('acme.multi.example'));
+        $this->assertStringStartsWith('https://multi.example/_silvergateclient/token/', $site->getClientLoginUrl());
+
+        $this->expectException(\InvalidArgumentException::class);
+        $site->getClientLoginUrl('other.example');
+    }
 }
