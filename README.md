@@ -92,6 +92,20 @@ Atwx\SilverGateClient\Services\TokenService:
 
 The system will redirect you to the client site with a secure JWT token, automatically logging you in.
 
+### Logging Into a Subdomain
+
+A managed site also accepts its subdomains, e.g. the tenant domains of a
+multi-tenant installation (`acme.example.com` for the site `example.com`). Pass
+the host to log in there instead of the site's domain:
+
+```php
+$site->getManagerLoginUrl('acme.example.com'); // manager link with ?host=
+$site->getClientLoginUrl('acme.example.com');  // https://acme.example.com/_silvergateclient/token/...
+```
+
+Any other host is rejected (`ManagedSite::acceptsHost()`, extensible via
+`updateAcceptsHost`), so a token never leaves the site's domain.
+
 ### Regenerating Key Pairs
 
 If a key pair is compromised or needs to be rotated:
